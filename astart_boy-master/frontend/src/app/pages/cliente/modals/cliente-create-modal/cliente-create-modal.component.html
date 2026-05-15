@@ -1,0 +1,233 @@
+<!-- ================= FUNDO ESCURO ================= -->
+<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-40 p-2">
+
+  <!-- ================= MODAL PRINCIPAL ================= -->
+  <div
+    class="bg-white rounded-xl shadow-lg
+           w-full max-w-lg
+           max-h-[90vh]
+           flex flex-col
+           animate-fadeIn
+           relative
+           p-4 sm:p-6"
+  >
+    <h2 class="text-xl font-semibold mb-4">Criar Cliente</h2>
+
+ <!-- Ajusta scroll interno -->
+<form
+  class="space-y-4 overflow-y-auto pr-2"
+  style="max-height: calc(90vh - 140px)"
+  (ngSubmit)="salvar()"
+>
+
+      <!-- NOME -->
+<div>
+  <label class="block text-sm font-medium mb-1">Nome</label>
+  <input
+    type="text"
+    [(ngModel)]="cliente.nome_cliente"
+    name="nome_cliente"
+    required
+    #nomeInput="ngModel"
+    class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+    maxlength="120"
+    placeholder="Ex: Maria da Silva"
+  />
+  <span class="text-red-600 text-sm" *ngIf="nomeInput.invalid && nomeInput.touched">
+    O nome é obrigatório.
+  </span>
+  <span class="text-red-600 text-sm" *ngIf="erros.nome_cliente">
+    {{ erros.nome_cliente }}
+  </span>
+</div>
+
+      <!-- ENDEREÇO -->
+      <div>
+        <label class="block text-sm font-medium mb-1">Endereço</label>
+        <input
+          type="text"
+          [(ngModel)]="cliente.endereco"
+          name="endereco"
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+          maxlength="120"
+          placeholder="Rua Exemplo, 123"
+        />
+        <span class="text-red-600 text-sm" *ngIf="erros.endereco">
+          {{ erros.endereco }}
+        </span>
+      </div>
+
+      <!-- BAIRRO -->
+      <div>
+        <label class="block text-sm font-medium mb-1">Bairro</label>
+        <input
+          type="text"
+          [(ngModel)]="cliente.bairro"
+          name="bairro"
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+          maxlength="100"
+          placeholder="Ex: Ipanema"
+        />
+        <span class="text-red-600 text-sm" *ngIf="erros.bairro">
+          {{ erros.bairro }}
+        </span>
+      </div>
+
+      <!-- ESTADO / CIDADE -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Estado</label>
+          <input
+            type="text"
+            [(ngModel)]="cliente.estado"
+            name="estado"
+            maxlength="2"
+            placeholder="UF"
+            class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+          />
+          <span class="text-red-600 text-sm" *ngIf="erros.estado">{{ erros.estado }}</span>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Cidade</label>
+          <input
+            type="text"
+            [(ngModel)]="cliente.cidade"
+            name="cidade"
+            placeholder="Ex: Rio de Janeiro"
+            class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+          />
+          <span class="text-red-600 text-sm" *ngIf="erros.cidade">{{ erros.cidade }}</span>
+        </div>
+      </div>
+
+      <!-- CEP -->
+      <div>
+        <label class="block text-sm font-medium mb-1">CEP</label>
+        <input
+          type="text"
+          [(ngModel)]="cliente.cep"
+          (input)="cliente.cep = formatters.formatarCEP(cliente.cep)"
+          name="cep"
+          maxlength="9"
+          placeholder="00000-000"
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+        />
+        <span class="text-red-600 text-sm" *ngIf="erros.cep">{{ erros.cep }}</span>
+      </div>
+
+      <!-- INSCRIÇÃO ESTADUAL -->
+      <div>
+        <label class="block text-sm font-medium mb-1">Inscrição Estadual</label>
+        <input
+          type="text"
+          [(ngModel)]="cliente.inscricao_estadual"
+          name="inscricao_estadual"
+          maxlength="14"
+          placeholder="Ex: 123456789"
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+        />
+        <span class="text-red-600 text-sm" *ngIf="erros.inscricao_estadual">
+          {{ erros.inscricao_estadual }}
+        </span>
+      </div>
+
+      <!-- CNPJ -->
+      <div>
+        <label class="block text-sm font-medium mb-1">CNPJ</label>
+        <input
+          type="text"
+          [(ngModel)]="cliente.cnpj"
+          (ngModelChange)="cliente.cnpj = formatters.formatarCNPJ(cliente.cnpj)"
+          name="cnpj"
+          maxlength="18"
+          placeholder="00.000.000/0000-00"
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+        />
+        <span class="text-red-600 text-sm" *ngIf="erros.cnpj">{{ erros.cnpj }}</span>
+      </div>
+
+      <!-- CPF -->
+      <div>
+        <label class="block text-sm font-medium mb-1">CPF</label>
+        <input
+          type="text"
+          [(ngModel)]="cliente.cpf"
+          (ngModelChange)="cliente.cpf = formatters.formatarCPF(cliente.cpf)"
+          name="cpf"
+          maxlength="14"
+          placeholder="000.000.000-00"
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+        />
+        <span class="text-red-600 text-sm" *ngIf="erros.cpf">{{ erros.cpf }}</span>
+      </div>
+
+      <!-- ERRO GERAL CPF / CNPJ -->
+      <div *ngIf="erros.geral">
+        <span class="text-red-600 text-sm">{{ erros.geral }}</span>
+      </div>
+
+      <!-- EMAIL -->
+      <div>
+        <label class="block text-sm font-medium mb-1">Email</label>
+        <input
+          type="email"
+          [(ngModel)]="cliente.email"
+          name="email"
+          maxlength="120"
+          placeholder="exemplo@empresa.com"
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+        />
+        <span class="text-red-600 text-sm" *ngIf="erros.email">{{ erros.email }}</span>
+      </div>
+
+      <!-- TELEFONE -->
+      <div>
+        <label class="block text-sm font-medium mb-1">Telefone Principal</label>
+        <input
+          type="text"
+          [(ngModel)]="cliente.telefone_principal"
+          (input)="cliente.telefone_principal = formatters.formatarTelefone(cliente.telefone_principal)"
+          name="telefone_principal"
+          maxlength="15"
+          placeholder="(00) 00000-0000"
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+        />
+        <span class="text-red-600 text-sm" *ngIf="erros.telefone_principal">
+          {{ erros.telefone_principal }}
+        </span>
+      </div>
+
+      <!-- OBSERVAÇÕES -->
+      <div>
+        <label class="block text-sm font-medium mb-1">Observações (opcional)</label>
+        <textarea
+          [(ngModel)]="cliente.observacoes"
+          name="observacoes"
+          maxlength="300"
+          placeholder="Alguma observação relevante..."
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300 resize-none h-24"
+        ></textarea>
+      </div>
+
+      <!-- BOTÕES -->
+      <div class="mt-6 flex justify-end gap-3">
+        <button
+          type="button"
+          class="px-4 py-2 bg-gray-300 rounded-lg hover:bg-gray-400"
+          (click)="fechar()"
+        >
+          Cancelar
+        </button>
+
+       <button
+  type="submit"
+  [disabled]="loading || nomeInput.invalid"
+  class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60"
+>
+  {{ loading ? 'Salvando...' : 'Criar' }}
+</button>
+      </div>
+    </form>
+  </div>
+</div>

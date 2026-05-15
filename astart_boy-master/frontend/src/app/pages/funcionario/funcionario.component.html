@@ -1,0 +1,252 @@
+<div class="p-6 max-w-5xl mx-auto">
+
+  <!-- HEADER -->
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Funcionários</h1>
+
+    <button 
+      class="px-5 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 shadow-md transition font-medium"
+      (click)="abrirModalCriar()"
+    >
+      + Novo Funcionário
+    </button>
+  </div>
+
+  <!-- ========================= -->
+  <!--          FILTROS          -->
+  <!-- ========================= -->
+  <div class="bg-white shadow-md border border-gray-200 rounded-xl p-4 mb-6">
+    <h2 class="text-lg font-semibold text-gray-700 mb-3">Filtrar Funcionários</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">
+          Pesquisar por Nome
+        </label>
+        <input
+          type="text"
+          placeholder="Digite o nome"
+          class="w-full px-3 py-2 border rounded-lg shadow-sm
+                 bg-gray-300 border-gray-300 text-gray-700
+                 focus:bg-white focus:border-gray-400 focus:ring focus:ring-gray-200"
+          [(ngModel)]="filtroNome"
+          (input)="filtrarFuncionarios()"
+        />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">
+          Pesquisar por CPF
+        </label>
+        <input
+          type="text"
+          placeholder="Digite o CPF"
+          mask="000.000.000-00"
+          class="w-full px-3 py-2 border rounded-lg shadow-sm
+                 bg-gray-300 border-gray-300 text-gray-700
+                 focus:bg-white focus:border-gray-400 focus:ring focus:ring-gray-200"
+          [(ngModel)]="filtroCpf"
+          (input)="filtrarFuncionarios()"
+        />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">
+          Cargo
+        </label>
+        <input
+          type="text"
+          placeholder="Ex: Motorista"
+          class="w-full px-3 py-2 border rounded-lg shadow-sm
+                 bg-gray-300 border-gray-300 text-gray-700
+                 focus:bg-white focus:border-gray-400 focus:ring focus:ring-gray-200"
+          [(ngModel)]="filtroCargo"
+          (input)="filtrarFuncionarios()"
+        />
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="text-center text-gray-600 mt-4">
+    Carregando funcionários...
+  </div>
+
+  <!-- ERRO -->
+  <div *ngIf="error" class="bg-red-100 text-red-700 p-3 rounded mb-6">
+    {{ error }}
+  </div>
+
+  <!-- =============================== -->
+  <!--   LISTAGEM ÚNICA RESPONSIVA    -->
+  <!-- =============================== -->
+  <div 
+    *ngIf="funcionariosPaginados.length > 0"
+    class="overflow-x-auto shadow-md rounded-xl border border-gray-200"
+  >
+    <table class="min-w-full bg-white">
+
+      <!-- THEAD some no mobile -->
+      <thead class="bg-gray-100 border-b hidden md:table-header-group">
+        <tr>
+          <th class="text-left p-4 font-semibold text-gray-700">Nome</th>
+          <th class="text-left p-4 font-semibold text-gray-700">Cargo</th>
+          <th class="text-left p-4 font-semibold text-gray-700">Admissão</th>
+          <th class="text-left p-4 font-semibold text-gray-700">CPF</th>
+          <th class="text-center p-4 font-semibold text-gray-700">Situação</th>
+          <th class="text-center p-4 font-semibold text-gray-700">Ações</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+       <tr 
+  *ngFor="let f of funcionariosPaginados"
+  class="border-b hover:bg-gray-50
+         block md:table-row
+         mb-4 md:mb-0
+         rounded-xl md:rounded-none
+         p-4 md:p-0
+         bg-white md:bg-transparent"
+  [class.opacity-50]="isDesligado(f)"
+  [class.bg-red-50]="isDesligado(f)"
+>
+
+  <!-- NOME (TÍTULO NO MOBILE) -->
+  <td class="p-0 md:p-4 font-medium block md:table-cell mb-3 md:mb-0">
+    <p class="text-lg font-semibold text-gray-800 md:text-base md:font-medium">
+      {{ f.nome_completo }}
+    </p>
+  </td>
+
+  <!-- GRID DE DADOS NO MOBILE -->
+ <td class="block md:hidden p-0 md:p-4">
+
+
+    <div class="grid grid-cols-2 gap-3 md:hidden text-sm text-gray-600">
+
+      <div>
+        <span class="text-xs text-gray-500 block">Cargo</span>
+        {{ f.cargo }}
+      </div>
+
+      <div>
+        <span class="text-xs text-gray-500 block">Admissão</span>
+        {{ f.data_admissao | date:'dd/MM/yyyy' }}
+      </div>
+
+      <div>
+        <span class="text-xs text-gray-500 block">CPF</span>
+        {{ formatters.formatarCPF(f.cpf) }}
+      </div>
+
+      <div>
+        <span class="text-xs text-gray-500 block">Situação</span>
+
+        <span
+          *ngIf="isDesligado(f)"
+          class="px-2 py-1 text-xs font-semibold rounded bg-red-100 text-red-700"
+        >
+          Desligado
+        </span>
+
+        <span
+          *ngIf="!isDesligado(f)"
+          class="px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-700"
+        >
+          Ativo
+        </span>
+      </div>
+
+    </div>
+
+  </td>
+
+  <!-- CAMPOS NORMAIS (DESKTOP) -->
+  <td class="hidden md:table-cell p-4">{{ f.cargo }}</td>
+  <td class="hidden md:table-cell p-4">{{ f.data_admissao | date:'dd/MM/yyyy' }}</td>
+  <td class="hidden md:table-cell p-4">{{ formatters.formatarCPF(f.cpf) }}</td>
+
+  <td class="hidden md:table-cell p-4 text-center">
+    <span
+      *ngIf="isDesligado(f)"
+      class="px-2 py-1 text-xs font-semibold rounded bg-red-100 text-red-700"
+    >
+      Desligado - {{ formatarDataDesligamento(f.data_desligamento) }}
+    </span>
+
+    <span
+      *ngIf="!isDesligado(f)"
+      class="px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-700"
+    >
+      Ativo
+    </span>
+  </td>
+
+  <!-- AÇÃO -->
+  <td class="p-0 md:p-4 mt-4 md:mt-0 text-right md:text-center block md:table-cell">
+    <button 
+      class="px-4 py-2 md:py-1 bg-blue-600 text-white rounded-lg
+             hover:bg-blue-700 disabled:opacity-40 w-full md:w-auto"
+      (click)="abrirModalEditar(f)"
+      [disabled]="isDesligado(f)"
+    >
+      Editar
+    </button>
+  </td>
+
+</tr>
+
+
+      </tbody>
+    </table>
+  </div>
+
+  <!-- =========================== -->
+  <!--        PAGINAÇÃO            -->
+  <!-- =========================== -->
+  <div *ngIf="totalPaginas > 1"
+       class="flex items-center justify-center mt-5 gap-2 text-sm">
+
+    <button 
+      class="px-3 py-1 border rounded-lg hover:bg-gray-100 transition disabled:opacity-40"
+      [disabled]="paginaAtual === 1"
+      (click)="mudarPagina(paginaAtual - 1)">
+      ← Anterior
+    </button>
+
+    <span class="px-3 py-1 text-gray-700">
+      Página {{ paginaAtual }} de {{ totalPaginas }}
+    </span>
+
+    <button 
+      class="px-3 py-1 border rounded-lg hover:bg-gray-100 transition disabled:opacity-40"
+      [disabled]="paginaAtual === totalPaginas"
+      (click)="mudarPagina(paginaAtual + 1)">
+      Próxima →
+    </button>
+  </div>
+
+  <!-- NENHUM FUNCIONÁRIO -->
+  <div *ngIf="!loading && funcionariosFiltrados.length === 0"
+       class="text-gray-600 mt-6 text-center">
+    Nenhum funcionário encontrado.
+  </div>
+
+</div>
+
+<!-- ================= MODAIS ================= -->
+<app-funcionario-create-modal 
+  *ngIf="showCreateModal"
+  (close)="fecharModalCriar()"
+  (create)="criarFuncionario($event)">
+</app-funcionario-create-modal>
+
+<app-funcionario-edit-modal
+  *ngIf="showEditModal"
+  [funcionario]="funcionarioSelecionado"
+  (close)="fecharModalEditar()"
+  (update)="atualizarFuncionario($event)">
+</app-funcionario-edit-modal>

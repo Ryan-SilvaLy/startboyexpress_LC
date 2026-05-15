@@ -1,0 +1,116 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2" *ngIf="numeroRecibo && servicosDoRecibo">
+  <div class="bg-white rounded-xl shadow-lg w-full max-w-2xl p-4 max-h-[90vh] overflow-y-auto">
+
+    <!-- Cabeçalho -->
+    <div class="mb-2">
+      <div class="flex justify-between items-center">
+        <h2 class="text-lg font-semibold text-gray-800">Editar Recibo #{{ numeroRecibo || '---' }}</h2>
+        <button type="button" class="text-gray-500 hover:text-gray-700" (click)="fecharModal()">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <p class="text-gray-500 text-xs mt-1">
+        Visualize os serviços vinculados e remova serviços indesejados clicando no ícone de lixeira.
+      </p>
+      <hr class="mt-2 border-gray-200">
+
+      <!-- Botão Remover Todos -->
+      <div class="flex justify-end mb-2" *ngIf="servicosDoRecibo.length > 0">
+        <button
+          type="button"
+          (click)="confirmRemoverTodos = true"
+          [disabled]="carregando || servicosDoRecibo.length === 0"
+          class="flex items-center gap-1 px-3 py-1.5 bg-red-600 text-white text-sm rounded-lg shadow hover:bg-red-700 transition"
+        >
+          <i class="fa-solid fa-trash text-xs"></i>
+          Remover todos
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabela de Serviços -->
+    <div class="overflow-x-auto">
+      <table *ngIf="servicosDoRecibo.length > 0; else semServicos" class="w-full text-left table-auto border-collapse text-sm">
+        <thead>
+          <tr class="bg-gray-50">
+            <th class="p-2 w-2/5 font-medium text-gray-700">Solicitante</th>
+            <th class="p-2 w-2/5 font-medium text-gray-700">Rota</th>
+            <th class="p-2 w-1/10 font-medium text-gray-700 text-right">Valor</th>
+            <th class="p-2 w-1/10 font-medium text-gray-700 text-center">Ação</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let servico of servicosDoRecibo" class="border-b hover:bg-gray-50 transition-colors">
+            <td class="p-2 text-gray-800">{{ servico.solicitante_nome || 'N/D' }}</td>
+            <td class="p-2 text-gray-800">
+              {{ servico.rota?.endereco_inicio || 'N/D' }} → {{ servico.rota?.endereco_fim || 'N/D' }}
+            </td>
+            <td class="p-2 text-gray-800 text-right">
+              {{ servico.rota?.valor || 0 | currency:'BRL':'symbol':'1.2-2' }}
+            </td>
+            <td class="p-2 text-center">
+              <button 
+                (click)="removerServico(servico)" 
+                [disabled]="removendoServicoId === servico.id"
+                class="text-red-500 hover:text-red-700 p-1 rounded-full transition-colors relative group"
+              >
+                <i class="fa-solid fa-trash text-sm"></i>
+                <!-- Tooltip -->
+                <span class="absolute bottom-full mb-1 hidden group-hover:block bg-gray-800 text-white text-xs rounded py-0.5 px-2 whitespace-nowrap z-10">
+                  Remover serviço
+                </span>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Caso não haja serviços -->
+      <ng-template #semServicos>
+        <div class="text-center text-gray-400 py-4 text-xs sm:text-sm">
+          Nenhum serviço vinculado a este recibo
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- Rodapé do Modal -->
+    <div class="flex justify-end mt-3">
+      <button 
+        type="button" 
+        class="px-3 py-1.5 bg-gray-200 border border-gray-300 rounded-lg text-sm text-gray-800 hover:bg-gray-300 transition"
+        (click)="fecharModal()">
+        Fechar
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal de confirmação para remover todos -->
+  <div
+    *ngIf="confirmRemoverTodos"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-2"
+  >
+    <div class="bg-white rounded-xl shadow-lg w-full max-w-sm p-4 max-h-[80vh] overflow-y-auto">
+      <h3 class="text-lg font-semibold text-gray-800 mb-2">Remover todos os serviços?</h3>
+      <p class="text-sm text-gray-600 mb-4">
+        Esta ação removerá todos os serviços do recibo. Deseja continuar?
+      </p>
+      <div class="flex justify-end gap-2">
+        <button
+          type="button"
+          (click)="confirmRemoverTodos = false"
+          class="px-3 py-1.5 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 transition"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          (click)="confirmarRemoverTodos()"
+          [disabled]="carregando"
+          class="px-3 py-1.5 bg-red-600 text-white rounded hover:bg-red-700 transition"
+        >
+          Remover
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

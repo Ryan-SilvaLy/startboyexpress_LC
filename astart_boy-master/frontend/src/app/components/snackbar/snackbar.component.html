@@ -1,0 +1,12 @@
+<div
+  *ngIf="snack$ | async as snack"
+  [ngClass]="[
+    snack.type === 'success' ? 'bg-green-500' : '',
+    snack.type === 'error' ? 'bg-red-500' : '',
+    snack.type === 'warning' ? 'bg-yellow-500' : '',
+    'animate-fade-in'
+  ]"
+  class="fixed bottom-5 left-1/2 -translate-x-1/2 text-white px-4 py-2 rounded shadow-lg z-50"
+>
+  {{ snack.text }}
+</div>

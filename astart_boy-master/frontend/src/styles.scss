@@ -1,0 +1,65 @@
+/* You can add global styles to this file, and also import other style files */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+// ..........................................................
+//Cor base do sistena
+// /** @type {import('tailwindcss').Config} */
+// module.exports = {
+//   content: [
+//     "./src/**/*.{html,ts}",
+//   ],
+//   theme: {
+//     extend: {
+//       colors: {
+//         // Azul gradiente personalizado
+//         'primary-dark': '#1e3a8a', // equivalente ao blue-800
+//         'primary-mid': '#2563eb',  // equivalente ao blue-700
+//         'primary-light': '#3b82f6', // equivalente ao blue-500, pode usar nos hover
+//         'modal-bg': '#f9fafb', // fundo do modal leve
+//       },
+//     },
+//   },
+//   plugins: [],
+// }
+
+
+// Botões desktop:
+
+// <a class="bg-white text-primary-mid border border-primary-mid hover:bg-primary-light ...">
+
+
+// Modal mobile:
+
+// <div class="bg-modal-bg rounded-lg ...">
+
+
+// Botões do modal:
+
+// <a class="bg-blue-50 text-primary-mid hover:bg-primary-light ...">
+// ........................................................
+
+
+
+
+//Corres dos botoes
+// <!-- CSS das cores do botão -->
+// <style>
+// .bg-navbar-btn {
+//   background: linear-gradient(to bottom, #1f4bdb, #1038af, #0c1f5e); /* Azul escurecido, próximo do navbar */
+// }
+
+// .bg-navbar-btn-hover:hover {
+//   background: linear-gradient(to bottom, #16285E, #19306F, #16285E); /* Hover levemente mais escuro */
+// }
+// </style>
+// // }
+
+
+// | Página   | URL                                                                  |
+// | -------- | -------------------------------------------------------------------- |
+// | Login    | [http://localhost:4200/login](http://localhost:4200/login)           |
+// | Home     | [http://localhost:4200/home](http://localhost:4200/home)             |
+// | Clientes | **[http://localhost:4200/clientes](http://localhost:4200/clientes)** |

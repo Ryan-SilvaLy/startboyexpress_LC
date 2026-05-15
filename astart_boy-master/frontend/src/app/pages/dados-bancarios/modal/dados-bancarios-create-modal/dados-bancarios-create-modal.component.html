@@ -1,0 +1,123 @@
+<!-- Fundo escuro -->
+<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+
+  <!-- Conteúdo do modal -->
+  <div class="bg-white rounded-xl shadow-lg p-6 w-full max-w-lg animate-fadeIn">
+
+    <h2 class="text-xl font-semibold mb-4">Adicionar Dados Bancários</h2>
+
+    <form class="space-y-4">
+
+      <!-- Banco -->
+      <div>
+        <label class="block text-sm font-medium mb-1">Banco</label>
+
+        <select
+          [(ngModel)]="form.nome_conta"
+          name="nome_conta"
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+        >
+          <option value="" disabled selected>Selecione o banco</option>
+
+          <option value="Banco do Brasil S.A.">Banco do Brasil S.A.</option>
+          <option value="Caixa Econômica Federal">Caixa Econômica Federal</option>
+          <option value="Itaú Unibanco S.A.">Itaú Unibanco S.A.</option>
+          <option value="Banco Bradesco S.A.">Banco Bradesco S.A.</option>
+          <option value="Santander (Brasil) S.A.">Santander (Brasil) S.A.</option>
+          <option value="Banco Safra S.A.">Banco Safra S.A.</option>
+          <option value="Banco BTG Pactual S.A.">Banco BTG Pactual S.A.</option>
+          <option value="Banco Inter S.A.">Banco Inter S.A.</option>
+          <option value="Banco C6 S.A.">Banco C6 S.A.</option>
+          <option value="Nu Pagamentos S.A.">Nu Pagamentos S.A.</option>
+          <option value="Banco Original S.A.">Banco Original S.A.</option>
+          <option value="Banco Pan S.A.">Banco Pan S.A.</option>
+          <option value="Banco Mercantil do Brasil S.A.">Banco Mercantil do Brasil S.A.</option>
+          <option value="Banco Cooperativo do Brasil S.A.">Banco Cooperativo do Brasil S.A. (Sicoob)</option>
+          <option value="Banco Cooperativo Sicredi S.A.">Banco Cooperativo Sicredi S.A.</option>
+        </select>
+
+        <span class="text-red-600 text-sm" *ngIf="erros.nome_conta">{{ erros.nome_conta }}</span>
+      </div>
+
+      <!-- Chave Pix -->
+      <div>
+        <label class="block text-sm font-medium mb-1">Chave Pix</label>
+        <input 
+          type="text"
+          [(ngModel)]="form.pix"
+          (input)="mascaraPix($event)"
+          name="pix"
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+          maxlength="120"
+          placeholder="Email, CPF, CNPJ, Telefone ou Aleatória"
+          (input)="validarPix()"
+        >
+        <span class="text-red-600 text-sm" *ngIf="erros.pix">{{ erros.pix }}</span>
+      </div>
+
+      <!-- Agência -->
+      <div>
+        <label class="block text-sm font-medium mb-1">Agência</label>
+        <input 
+          type="text"
+          [(ngModel)]="form.agencia"
+          (input)="mascaraAgencia($event)"
+          name="agencia"
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+          maxlength="4"
+          placeholder="0001"
+        >
+        <span class="text-red-600 text-sm" *ngIf="erros.agencia">{{ erros.agencia }}</span>
+      </div>
+
+      <!-- Conta Corrente -->
+      <div>
+        <label class="block text-sm font-medium mb-1">Conta Corrente</label>
+        <input 
+          type="text"
+          [(ngModel)]="form.conta_corrente"
+          (input)="mascaraContaCorrente($event)"
+          name="conta_corrente"
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+          maxlength="12"
+          placeholder="123456-7"
+        >
+        <span class="text-red-600 text-sm" *ngIf="erros.conta_corrente">{{ erros.conta_corrente }}</span>
+      </div>
+
+      <!-- Correntista -->
+      <div>
+        <label class="block text-sm font-medium mb-1">Correntista</label>
+        <input 
+          type="text"
+          [(ngModel)]="form.correntista"
+          name="correntista"
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+          maxlength="120"
+          placeholder="Nome completo do titular"
+        >
+        <span class="text-red-600 text-sm" *ngIf="erros.correntista">{{ erros.correntista }}</span>
+      </div>
+
+    </form>
+
+    <!-- Botões -->
+    <div class="mt-6 flex justify-end gap-3">
+      <button 
+        class="px-4 py-2 bg-gray-300 rounded-lg hover:bg-gray-400"
+        (click)="fechar()"
+      >
+        Cancelar
+      </button>
+
+      <button 
+        class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+        (click)="enviar()"
+      >
+        Salvar
+      </button>
+    </div>
+
+  </div>
+
+</div>

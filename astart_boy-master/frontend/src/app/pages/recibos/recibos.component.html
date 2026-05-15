@@ -1,0 +1,365 @@
+<div class="p-4 sm:p-6 grid grid-cols-12 gap-4 sm:gap-6 bg-gray-100 min-h-screen">
+
+  <!-- ================= COLUNA CLIENTES ================= -->
+  <aside class="col-span-12 md:col-span-3 bg-white rounded-xl shadow-sm p-4 space-y-4">
+
+    <div class="flex items-center gap-3 pb-3 border-b">
+      <div class="h-9 w-9 rounded-lg bg-blue-100 flex items-center justify-center">
+        <i class="fa-solid fa-building text-blue-600 text-sm"></i>
+      </div>
+      <div>
+        <p class="font-semibold">Clientes</p>
+        <p class="text-xs text-gray-500">Empresas com recibos</p>
+      </div>
+    </div>
+
+    <div class="relative">
+      <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+      <input
+        type="text"
+        placeholder="Buscar empresa..."
+        class="w-full px-3 pl-8 pr-3 py-2 text-sm border border-gray-300 rounded-lg bg-gray-300 focus:bg-white focus:ring-2 focus:ring-blue-300 transition"
+        [(ngModel)]="filtroClienteNome"
+        (ngModelChange)="filtrarClientes()"
+      />
+    </div>
+
+    <ul class="space-y-2 max-h-[calc(100vh-250px)] overflow-y-auto">
+      <li
+        *ngFor="let cliente of clientesFiltrados"
+        (click)="selecionarCliente(cliente)"
+        class="p-3 rounded-lg border cursor-pointer hover:bg-blue-50 transition flex justify-between items-center"
+        [class.bg-blue-100]="clienteSelecionado?.id === cliente.id"
+      >
+        <span class="text-sm font-medium">{{ cliente.nome }}</span>
+
+        <span
+          *ngIf="getPendentesPorCliente(cliente.id) > 0"
+          class="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full"
+        >
+          {{ getPendentesPorCliente(cliente.id) }}
+        </span>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- ================= COLUNA RECIBOS ================= -->
+  <div class="col-span-12 md:col-span-9 bg-white rounded-xl shadow-sm p-4 sm:p-6 overflow-x-auto">
+
+    <div class="mb-6 pb-4 border-b">
+      <h1 class="text-lg sm:text-xl font-semibold flex items-center gap-2">
+        <i class="fa-solid fa-receipt text-blue-600"></i>
+        Tela de confirmação de pagamento e gerenciamento de boletos
+      </h1>
+      <p class="text-sm text-gray-500 mt-1">
+        Visualize, confirme pagamentos e gere documentos financeiros
+      </p>
+    </div>
+
+    <ng-container *ngIf="clienteSelecionado; else selecioneCliente">
+
+      <h3 class="font-semibold mb-4 text-sm sm:text-base">
+        Recibos de {{ clienteSelecionado.nome }}
+      </h3>
+
+      <div class="flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-3 mb-4 items-center">
+        <input
+          type="text"
+          placeholder="Número do recibo"
+          class="w-full sm:w-48 px-2 py-1 border border-gray-300 rounded-lg bg-gray-300 focus:bg-white focus:ring-2 focus:ring-blue-300 transition text-xs sm:text-sm"
+          [(ngModel)]="filtroNumero"
+          (ngModelChange)="aplicarFiltros()"
+        />
+
+        <input
+          type="date"
+          class="w-full sm:w-36 px-2 py-1 border border-gray-300 rounded-lg bg-gray-300 focus:bg-white focus:ring-2 focus:ring-blue-300 transition text-xs sm:text-sm"
+          [(ngModel)]="filtroData"
+          (ngModelChange)="aplicarFiltros()"
+        />
+
+        <select
+          class="w-full sm:w-20 px-2 py-1 border border-gray-300 rounded-lg bg-gray-300 focus:bg-white focus:ring-2 focus:ring-blue-300 transition text-xs sm:text-sm"
+          [(ngModel)]="filtroStatus"
+          (ngModelChange)="aplicarFiltros()"
+        >
+          <option value="recibo_gerado">Recibo Gerado</option>
+          <option value="pago">Pago</option>
+          <option value="">Todos</option>
+        </select>
+      </div>
+
+
+      
+<div class="overflow-x-auto">
+  <table class="w-full min-w-[600px] border-collapse table-fixed">
+
+    <thead>
+      <tr class="border-b">
+        <th class="text-left p-2 text-xs sm:text-sm">Número</th>
+        <th class="text-left p-2 text-xs sm:text-sm">Data do Recibo</th>
+        <th class="text-left p-2 text-xs sm:text-sm">Total</th>
+        <th class="text-left p-2 text-xs sm:text-sm">Status</th>
+        <th class="text-right p-2 text-xs sm:text-sm">Ações</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr
+        *ngFor="let recibo of recibosFiltrados"
+        class="border-b hover:bg-gray-50 transition"
+      >
+
+        <!-- NÚMERO -->
+        <td class="p-2 text-xs sm:text-sm">
+          {{ recibo.numero_recibo }}
+        </td>
+
+        <!-- DATA -->
+        <td class="p-2 text-xs sm:text-sm">
+          {{ recibo.data_recibo | date:'dd/MM/yyyy' }}
+        </td>
+
+        <!-- TOTAL -->
+        <td class="p-2 text-left text-xs sm:text-sm font-medium whitespace-nowrap tabular-nums w-[130px]">
+          {{ recibo.total | currency:'BRL' }}
+        </td>
+
+        <!-- STATUS (ESTAVA FALTANDO) -->
+        <td
+          class="p-2 text-xs sm:text-sm"
+          [ngClass]="{
+            'text-blue-600': recibo.status === 'recibo_gerado',
+            'text-green-600': recibo.status === 'pago'
+          }"
+        >
+          {{ formatters.formatarStatusRecibo(recibo.status) }}
+        </td>
+
+        <!-- AÇÕES -->
+    <td class="p-2 text-right relative">
+  <div class="flex justify-end items-center gap-2">
+
+    <!-- BOTÃO PDF (sempre visível) -->
+    <button
+      class="border border-red-300 bg-red-50 text-red-700 px-3 py-1 rounded-lg hover:bg-red-100 hover:border-red-400 transition flex items-center justify-center text-sm"
+      title="Visualizar recibo em PDF"
+      type="button"
+      (click)="visualizarPdf(recibo)"
+    >
+      <i class="fa-solid fa-file-pdf text-lg"></i>
+    </button>
+
+<div class="relative">
+  <button
+    #btnMenu
+    class="border border-gray-300 bg-gray-50 text-gray-700 px-3 py-1 rounded-lg hover:bg-gray-100 hover:border-gray-400 transition flex items-center justify-center text-sm"
+    type="button"
+    (click)="abrirFecharMenu(recibo.numero_recibo)"
+  >
+    <i class="fa-solid fa-bars"></i>
+  </button>
+
+  <!-- MENU FIXO, fora da tabela -->
+<div
+  *ngIf="menuEstaAberto(recibo.numero_recibo)"
+  class="fixed bg-white border border-gray-200 rounded shadow-lg z-50 w-48 -translate-x-40"
+  [style.top.px]="btnMenu.getBoundingClientRect().top - alturaMenu"
+  [style.left.px]="btnMenu.getBoundingClientRect().left"
+>
+
+
+    <ng-container *ngIf="recibo.status !== 'pago'">
+      <!-- EDITAR (azul) -->
+      <button
+        class="w-full text-left p-2 flex items-center gap-2 hover:bg-gray-100 text-blue-600 font-medium"
+        type="button"
+        (click)="editarRecibo(recibo)"
+      >
+        <i class="fa-solid fa-pen-to-square"></i>
+        Editar
+      </button>
+
+      <!-- CANCELAR (vermelho) -->
+      <button
+        class="w-full text-left p-2 flex items-center gap-2 hover:bg-gray-100 text-red-600 font-medium"
+        type="button"
+        (click)="abrirModal('cancelar', recibo)"
+      >
+        <i class="fa-solid fa-ban"></i>
+        Cancelar
+      </button>
+    </ng-container>
+
+    <ng-container *ngIf="recibo.status === 'recibo_gerado'">
+      <!-- CONFIRMAR PAGAMENTO (verde) -->
+      <button
+        class="w-full text-left p-2 flex items-center gap-2 hover:bg-gray-100 text-green-600 font-medium"
+        type="button"
+        (click)="abrirConfirmacaoPagamento(recibo)"
+      >
+        <i class="fa-solid fa-check"></i>
+        Confirmar Pagamento
+      </button>
+    </ng-container>
+
+  </div>
+</div>
+
+
+  </div>
+</td>
+
+
+      </tr>
+    </tbody>
+
+  </table>
+</div>
+
+
+    </ng-container>
+
+    <ng-template #selecioneCliente>
+      <p class="text-gray-500 text-sm sm:text-base">
+        Selecione um cliente para visualizar os recibos.
+      </p>
+    </ng-template>
+  </div>
+</div>
+
+<!-- ================= MODAL CONFIRMAÇÃO PAGAMENTO ================= -->
+<div
+  *ngIf="reciboParaConfirmar"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+>
+  <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
+
+    <h3 class="text-lg font-semibold mb-4">
+      Confirmar pagamento
+    </h3>
+
+    <p class="mb-2">
+      Deseja confirmar o pagamento do recibo
+      <strong>#{{ reciboParaConfirmar.numero_recibo }}</strong>?
+    </p>
+
+    <p class="mb-4">
+      Total:
+      <strong>{{ reciboParaConfirmar.total | currency:'BRL' }}</strong>
+    </p>
+
+    <div
+      *ngIf="reciboParaConfirmar.dados_bancarios"
+      class="border rounded-md p-4 mb-6 bg-gray-50"
+    >
+      <h4 class="font-semibold mb-2">Dados da conta bancária</h4>
+
+      <div class="text-sm space-y-1">
+        <div>
+          <strong>Banco:</strong>
+          {{ reciboParaConfirmar.dados_bancarios.nome_conta }}
+        </div>
+
+        <div *ngIf="reciboParaConfirmar.dados_bancarios.correntista">
+          <strong>Correntista:</strong>
+          {{ reciboParaConfirmar.dados_bancarios.correntista }}
+        </div>
+
+        <div *ngIf="reciboParaConfirmar.dados_bancarios.pix">
+          <strong>PIX:</strong>
+          {{ reciboParaConfirmar.dados_bancarios.pix }}
+        </div>
+
+        <div *ngIf="reciboParaConfirmar.dados_bancarios.agencia">
+          <strong>Agência / Conta:</strong>
+          {{ reciboParaConfirmar.dados_bancarios.agencia }} /
+          {{ reciboParaConfirmar.dados_bancarios.conta_corrente }}
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-3">
+      <button
+        (click)="fecharModal()"
+        [disabled]="confirmandoPagamento"
+        class="px-4 py-2 border rounded hover:bg-gray-100"
+        type="button"
+      >
+        Cancelar
+      </button>
+
+      <button
+        (click)="confirmarPagamento()"
+        [disabled]="confirmandoPagamento"
+        class="bg-green-600 text-white flex items-center gap-2 px-3 py-1 rounded hover:bg-green-700 transition"
+        type="button"
+      >
+        {{ confirmandoPagamento ? 'Confirmando...' : 'Confirmar pagamento' }}
+      </button>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ================= MODAL CANCELAMENTO (NOVO) ================= -->
+<div
+  *ngIf="modalAberto && modalTipo === 'cancelar'"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+>
+  <div class="bg-white rounded-xl shadow-lg w-full max-w-sm p-5 animate-fade-in">
+
+    <div class="flex items-center gap-3 mb-3">
+      <div class="h-9 w-9 rounded-full bg-red-100 flex items-center justify-center">
+        <i class="fa-solid fa-triangle-exclamation text-red-600 text-sm"></i>
+      </div>
+      <h3 class="text-base font-semibold text-gray-800">
+        Cancelar recibo
+      </h3>
+    </div>
+
+    <p class="text-sm text-gray-600 mb-2">
+      Deseja realmente cancelar o recibo
+      <strong>#{{ reciboSelecionado?.numero_recibo }}</strong>?
+    </p>
+
+    <p class="text-xs text-red-600 mb-5">
+      Essa ação é permanente e não poderá ser desfeita.
+    </p>
+
+    <p class="text-xs text-gray-500 mb-4 flex items-start gap-2">
+  <i class="fa-solid fa-circle-info mt-0.5 text-gray-400"></i>
+ 
+</p>
+
+
+    <div class="flex justify-end gap-2">
+      <button
+        (click)="fecharModal()"
+        class="px-3 py-1.5 text-sm border rounded-lg hover:bg-gray-100 transition"
+        type="button"
+      >
+        Voltar
+      </button>
+
+      <button
+        (click)="confirmarAcao()"
+        class="px-3 py-1.5 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
+        type="button"
+      >
+        Cancelar recibo
+      </button>
+    </div>
+
+  </div>
+
+</div>
+<app-recibo-edit-modal
+  *ngIf="modalEditarAberto && reciboEmEdicao"
+  [numeroRecibo]="reciboEmEdicao.numero_recibo"
+  [servicosDoRecibo]="reciboEmEdicao.servicos"
+  (fechar)="modalEditarAberto = false"
+  (servicoRemovido)="onServicoRemovido($event)">
+</app-recibo-edit-modal>
+

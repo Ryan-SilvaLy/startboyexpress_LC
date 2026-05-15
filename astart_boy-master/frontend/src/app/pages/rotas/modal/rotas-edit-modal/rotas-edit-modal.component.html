@@ -1,0 +1,186 @@
+<!-- Fundo escuro -->
+<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+
+  <!-- Conteúdo do modal -->
+  <div class="bg-white rounded-xl shadow-lg p-6 w-full max-w-xl max-h-[90vh] overflow-y-auto animate-fadeIn">
+
+    <h2 class="text-xl font-semibold mb-4">
+      {{ step === 1 ? 'Editar Rota' : 'Dados do Serviço' }}
+    </h2>
+
+    <!-- Indicador de etapas -->
+    <div class="flex gap-2 mb-6">
+      <div class="flex-1 h-2 rounded"
+           [class.bg-blue-600]="step === 1"
+           [class.bg-gray-200]="step !== 1"></div>
+
+      <div class="flex-1 h-2 rounded"
+           [class.bg-blue-600]="step === 2"
+           [class.bg-gray-200]="step !== 2"></div>
+    </div>
+
+    <form class="space-y-4">
+
+      <!-- ========================= -->
+      <!-- ETAPA 1 — ROTA -->
+      <!-- ========================= -->
+      <div [hidden]="step !== 1">
+
+        <!-- Cliente -->
+        <div>
+          <label class="block text-sm font-medium mb-1">Cliente</label>
+          <select
+            [(ngModel)]="formRota.cliente_id"
+            name="cliente_id"
+            class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300 bg-white">
+            <option value="" disabled>Selecione um cliente</option>
+           <option *ngFor="let c of clientes" [ngValue]="c.id">
+             {{ c.nome_cliente }}
+           </option>
+
+          </select>
+          <span class="text-red-600 text-sm" *ngIf="erros.cliente">{{ erros.cliente }}</span>
+        </div>
+
+        <!-- Endereço início -->
+        <div>
+          <label class="block text-sm font-medium mb-1">Endereço Início</label>
+          <input
+            type="text"
+            [(ngModel)]="formRota.endereco_inicio"
+            name="endereco_inicio"
+            class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300">
+          <span class="text-red-600 text-sm" *ngIf="erros.endereco_inicio">{{ erros.endereco_inicio }}</span>
+        </div>
+
+        <!-- Endereço final -->
+        <div>
+          <label class="block text-sm font-medium mb-1">Endereço Final</label>
+          <input
+            type="text"
+            [(ngModel)]="formRota.endereco_fim"
+            name="endereco_fim"
+            class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300">
+          <span class="text-red-600 text-sm" *ngIf="erros.endereco_fim">{{ erros.endereco_fim }}</span>
+        </div>
+
+        <!-- Tipo entrega -->
+        <div>
+          <label class="block text-sm font-medium mb-1">Tipo de Entrega</label>
+          <select
+            [(ngModel)]="formRota.tipo_entrega"
+            name="tipo_entrega"
+            class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300 bg-white">
+            <option value="" disabled>Selecione o tipo</option>
+            <option value="Normal">Normal</option>
+            <option value="Expresso">Expresso</option>
+            <option value="Viagem">Viagem</option>
+          </select>
+          <span class="text-red-600 text-sm" *ngIf="erros.tipo_entrega">{{ erros.tipo_entrega }}</span>
+        </div>
+
+    <!-- Data da rota -->
+    <div>
+      <label class="block text-sm font-medium mb-1">Data da Rota</label>
+
+      <input
+        type="date"
+        [(ngModel)]="formRota.data_rota"
+        name="data_rota"
+        class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+      />
+
+      <span class="text-red-600 text-sm" *ngIf="erros.data_rota">
+        {{ erros.data_rota }}
+      </span>
+    </div>
+
+
+        <!-- Valor -->
+       <div>
+  <label class="block text-sm font-medium mb-1">Valor (R$)</label>
+
+ <input
+  type="text"
+  [(ngModel)]="formRota.valor"
+  name="valor"
+  placeholder="0,00"
+  (input)="onValorInput($event)"
+  class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300">
+
+  <!-- ERRO VALOR -->
+  <p *ngIf="erros.valor" class="text-sm text-red-600 mt-1">
+    {{ erros.valor }}
+  </p>
+</div>
+
+        <!-- Botões -->
+        <div class="flex justify-end gap-3 pt-4">
+          <button type="button"
+                  class="px-4 py-2 bg-gray-300 rounded-lg hover:bg-gray-400"
+                  (click)="fechar()">Cancelar</button>
+
+          <button type="button"
+                  class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                  (click)="avancar()">Próximo</button>
+        </div>
+
+      </div>
+
+      <!-- ========================= -->
+      <!-- ETAPA 2 — SERVIÇO -->
+      <!-- ========================= -->
+      <div [hidden]="step !== 2">
+
+        <!-- Funcionário -->
+        <div>
+          <label class="block text-sm font-medium mb-1">Funcionário</label>
+          <select
+            [(ngModel)]="formServico.funcionario_id"
+            name="funcionario_id"
+            class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300 bg-white">
+            <option value="" disabled>Selecione um funcionário</option>
+            <option *ngFor="let f of funcionarios" [ngValue]="f.id">
+             {{ f.nome_completo }}
+            </option>
+
+          </select>
+          <span class="text-red-600 text-sm" *ngIf="erros.funcionario">{{ erros.funcionario }}</span>
+        </div>
+
+        <!-- Solicitante -->
+        <div>
+          <label class="block text-sm font-medium mb-1">Solicitante</label>
+          <input
+            type="text"
+            [(ngModel)]="formServico.solicitante_nome"
+            name="solicitante_nome"
+            class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300">
+          <span class="text-red-600 text-sm" *ngIf="erros.solicitante">{{ erros.solicitante }}</span>
+        </div>
+
+        <!-- Observação -->
+        <div>
+          <label class="block text-sm font-medium mb-1">Observação</label>
+          <textarea
+            [(ngModel)]="formServico.observacao"
+            name="observacao"
+            class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300 resize-none h-24"></textarea>
+        </div>
+
+        <!-- Botões -->
+        <div class="flex justify-between gap-3 pt-4">
+          <button type="button"
+                  class="px-4 py-2 bg-gray-300 rounded-lg hover:bg-gray-400"
+                  (click)="voltar()">Voltar</button>
+
+          <button type="button"
+                  class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                  (click)="salvar()">Salvar</button>
+        </div>
+
+      </div>
+
+    </form>
+  </div>
+</div>

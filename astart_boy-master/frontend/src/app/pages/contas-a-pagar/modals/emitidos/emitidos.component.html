@@ -1,0 +1,157 @@
+<div class="p-4 sm:p-6 max-w-7xl mx-auto">
+
+  <!-- ================= HEADER ================= -->
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-6">
+    
+    <!-- BOTÃO VOLTAR + TÍTULO -->
+    <div class="flex items-center gap-3 w-full md:w-auto">
+      <button
+        class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1"
+        (click)="voltar()"
+      >
+        <i class="fas fa-arrow-left"></i>
+        Voltar
+      </button>
+
+      <h1 class="text-2xl font-bold text-gray-800 truncate flex items-center gap-2">
+        <i class="fas fa-file-invoice text-green-600"></i>
+        Serviços por Recibo
+      </h1>
+    </div>
+
+  </div>
+
+  <!-- ================= FILTROS ================= -->
+  <div class="flex flex-col md:flex-row gap-4 mb-6">
+    <input
+      type="text"
+      [(ngModel)]="filtroCliente"
+      (input)="aplicarFiltros()"
+      placeholder="Filtrar por cliente"
+      class="w-full md:w-64 px-3 py-2 border border-gray-300 rounded-lg bg-gray-300 focus:bg-white focus:ring-2 focus:ring-blue-300 transition"
+    />
+
+    <select
+      [(ngModel)]="filtroStatus"
+      (change)="aplicarFiltros()"
+      class="w-full md:w-64 px-3 py-2 border border-gray-300 rounded-lg bg-gray-300 focus:bg-white focus:ring-2 focus:ring-blue-300 transition"
+    >
+      <option value="todos">Todos</option>
+      <option value="recibo_gerado">Recibo Gerado</option>
+      <option value="pago">Pago</option>
+    </select>
+  </div>
+
+  <!-- ===== MOBILE | CARDS ===== -->
+  <div class="md:hidden flex flex-col gap-4">
+    <div *ngFor="let grupo of gruposFiltrados" class="bg-white shadow-md rounded-xl p-4 border border-gray-200">
+      <div class="flex justify-between items-center mb-2">
+        <div class="flex flex-col">
+          <span class="font-semibold text-gray-800">#{{ grupo.numero_recibo }}</span>
+          <span class="truncate">{{ grupo.cliente.nome }}</span>
+        </div>
+        <span [ngClass]="{
+          'text-yellow-500': grupo.status === 'pendente',
+          'text-blue-500': grupo.status === 'recibo_gerado',
+          'text-green-500': grupo.status === 'pago'
+        }" class="font-semibold capitalize">
+          {{ formatters.formatarStatusRecibo(grupo.status) }}
+        </span>
+      </div>
+
+      <div class="flex justify-between items-center text-sm text-gray-700 mb-2">
+        <span>{{ grupo.data_recibo | date:'dd/MM/yyyy' }}</span>
+        <span class="font-medium">{{ grupo.total | currency:'BRL' }}</span>
+      </div>
+
+      <button
+        class="btn-blue w-full flex items-center justify-center gap-2"
+        (click)="toggleGrupo(grupo.numero_recibo)"
+      >
+        <i class="fas fa-angle-down"></i>
+        Ver Serviços
+      </button>
+
+      <div *ngIf="grupoExpandido === grupo.numero_recibo" class="mt-2 border-t border-gray-200 pt-2">
+        <div *ngFor="let servico of grupo.servicos" class="flex flex-col gap-1 mb-2 p-2 bg-gray-50 rounded">
+          <span class="font-medium truncate">{{ servico.solicitante_nome }}</span>
+          <span class="truncate">{{ servico.rota?.endereco_inicio }} → {{ servico.rota?.endereco_fim }}</span>
+          <span>{{ servico.created_at | date:'dd/MM/yyyy' }} | {{ servico.funcionario?.nome_completo }}</span>
+          <span class="text-right font-medium">{{ servico.rota?.valor | currency:'BRL' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DESKTOP | TABELA ===== -->
+  <div class="hidden md:block bg-white shadow-md border border-gray-200 rounded-xl overflow-x-auto">
+    <table class="min-w-full bg-white">
+      <thead class="bg-gray-100 border-b">
+        <tr>
+          <th class="p-4 text-left w-32">Recibo</th>
+          <th class="p-4 text-left">Cliente</th>
+          <th class="p-4 text-left">Data do Recibo</th>
+          <th class="p-4 text-left">Status</th>
+          <th class="p-4 text-right">Total</th>
+          <th class="p-4 text-center w-40">Ações</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <ng-container *ngFor="let grupo of gruposFiltrados">
+          <tr class="border-b hover:bg-gray-50 even:bg-gray-50">
+            <td class="p-4 font-semibold text-gray-800">#{{ grupo.numero_recibo }}</td>
+            <td class="p-4 truncate">{{ grupo.cliente.nome }}</td>
+            <td class="p-4">{{ grupo.data_recibo | date:'dd/MM/yyyy' }}</td>
+            <td class="p-4 capitalize">
+              <span [ngClass]="{
+                'text-yellow-500': grupo.status === 'pendente',
+                'text-blue-500': grupo.status === 'recibo_gerado',
+                'text-green-500': grupo.status === 'pago'
+              }" class="font-semibold">
+                {{ formatters.formatarStatusRecibo(grupo.status) }}
+              </span>
+            </td>
+            <td class="p-4 text-right font-medium">{{ grupo.total| currency:'BRL' }}</td>
+            <td class="p-4 text-center">
+              <button
+                class="btn-blue flex items-center justify-center gap-1"
+                (click)="toggleGrupo(grupo.numero_recibo)"
+              >
+                <i class="fas fa-angle-down"></i>
+                Ver serviços
+              </button>
+            </td>
+          </tr>
+
+          <tr *ngIf="grupoExpandido === grupo.numero_recibo">
+            <td colspan="6" class="bg-gray-50 p-4">
+              <table class="min-w-full text-sm">
+                <thead>
+                  <tr class="text-gray-600 border-b">
+                    <th class="p-2 text-left">Serviço</th>
+                    <th class="p-2 text-left">Rota</th>
+                    <th class="p-2 text-left">Data do serviço / rota</th>
+                    <th class="p-2 text-left">Motoboy</th>
+                    <th class="p-2 text-right">Valor</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let servico of grupo.servicos" class="border-b hover:bg-white">
+                    <td class="p-2 font-medium truncate">{{ servico.solicitante_nome }}</td>
+                    <td class="p-2 truncate">{{ servico.rota?.endereco_inicio }} → {{ servico.rota?.endereco_fim }}</td>
+                    <td class="p-2">{{ servico.created_at | date:'dd/MM/yyyy' }}</td>
+                    <td class="p-2 truncate">{{ servico.funcionario?.nome_completo }}</td>
+                    <td class="p-2 text-right">{{ servico.rota?.valor | currency:'BRL' }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </td>
+          </tr>
+
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+
+</div>

@@ -1,0 +1,274 @@
+<!-- Fundo escuro -->
+<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+
+  <!-- Conteúdo do modal principal -->
+  <div class="bg-white rounded-xl shadow-lg p-6 w-full max-w-xl max-h-[90vh] overflow-y-auto animate-fadeIn">
+
+    <h2 class="text-xl font-semibold mb-4">
+      {{ step === 1 ? 'Criar Nova Rota' : 'Dados do Serviço' }}
+    </h2>
+
+    <!-- Indicador de etapas -->
+    <div class="flex gap-2 mb-6">
+      <div class="flex-1 h-2 rounded"
+           [class.bg-blue-600]="step === 1"
+           [class.bg-gray-200]="step !== 1"></div>
+
+      <div class="flex-1 h-2 rounded"
+           [class.bg-blue-600]="step === 2"
+           [class.bg-gray-200]="step !== 2"></div>
+    </div>
+
+    <form class="space-y-4">
+
+      <!-- ========================= -->
+      <!-- ETAPA 1 — ROTA -->
+      <!-- ========================= -->
+      <ng-container *ngIf="step === 1">
+
+<!-- Cliente -->
+<div class="relative" appClickOutside (clickOutside)="mostrarDropdown = false">
+  <label class="block text-sm font-medium mb-1">Cliente</label>
+
+  <input
+    type="text"
+    [(ngModel)]="clienteBusca"
+    (mousedown)="abrirDropdownClientes()"
+    (input)="onClienteBuscaChange()"
+    placeholder="Selecione um cliente"
+    class="w-full p-2 border rounded-lg bg-gray-50 cursor-pointer focus:ring focus:ring-blue-300"
+    name="cliente_nome"
+    autocomplete="off"
+  />
+
+  <!-- ERRO CLIENTE -->
+  <p *ngIf="erros.cliente" class="text-sm text-red-600 mt-1">
+    {{ erros.cliente }}
+  </p>
+
+  <ul
+    *ngIf="mostrarDropdown && clientesFiltrados.length > 0"
+    class="absolute z-50 w-full bg-white border rounded-lg mt-1 max-h-40 overflow-y-auto shadow-lg"
+  >
+    <li
+      *ngFor="let c of clientesFiltrados"
+      (mousedown)="selecionarCliente(c)"
+      class="p-2 hover:bg-blue-100 cursor-pointer"
+    >
+      {{ c.nome_cliente }}
+    </li>
+  </ul>
+</div>
+
+
+
+
+    <!-- Bairro origem -->
+<div class="relative">
+  <label class="block text-sm font-medium mb-1">Bairro de Origem</label>
+  <input
+    type="text"
+    [(ngModel)]="formRota.endereco_inicio"
+    (input)="filtrarBairrosOrigem(formRota.endereco_inicio)"
+    (focus)="filtrarBairrosOrigem(formRota.endereco_inicio)"
+    placeholder="Digite ou selecione o bairro"
+    class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+    name="endereco_inicio"
+    autocomplete="off"
+  >
+  
+  <!-- ERRO ORIGEM -->
+  <p *ngIf="erros.endereco_inicio" class="text-sm text-red-600 mt-1">
+    {{ erros.endereco_inicio }}
+  </p>
+
+  <!-- DROPDOWN FILTRADO -->
+  <ul
+    *ngIf="mostrarDropdownOrigem && bairrosOrigemFiltrados.length > 0"
+    class="absolute z-50 w-full bg-white border rounded-lg mt-1 max-h-40 overflow-y-auto shadow-lg"
+  >
+    <li
+      *ngFor="let b of bairrosOrigemFiltrados"
+      (mousedown)="selecionarBairroOrigem(b)"
+      class="p-2 hover:bg-blue-100 cursor-pointer"
+    >
+      {{ b }}
+    </li>
+  </ul>
+</div>
+
+<!-- Bairro destino -->
+<div class="relative">
+  <label class="block text-sm font-medium mb-1">Bairro de Destino</label>
+  <input
+    type="text"
+    [(ngModel)]="formRota.endereco_fim"
+    (input)="filtrarBairrosDestino(formRota.endereco_fim)"
+    (focus)="filtrarBairrosDestino(formRota.endereco_fim)"
+    placeholder="Digite ou selecione o bairro"
+    class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+    name="endereco_fim"
+    autocomplete="off"
+  >
+  
+  <!-- ERRO DESTINO -->
+  <p *ngIf="erros.endereco_fim" class="text-sm text-red-600 mt-1">
+    {{ erros.endereco_fim }}
+  </p>
+
+  <!-- DROPDOWN FILTRADO -->
+  <ul
+    *ngIf="mostrarDropdownDestino && bairrosDestinoFiltrados.length > 0"
+    class="absolute z-50 w-full bg-white border rounded-lg mt-1 max-h-40 overflow-y-auto shadow-lg"
+  >
+    <li
+      *ngFor="let b of bairrosDestinoFiltrados"
+      (mousedown)="selecionarBairroDestino(b)"
+      class="p-2 hover:bg-blue-100 cursor-pointer"
+    >
+      {{ b }}
+    </li>
+  </ul>
+</div>
+
+
+        <!-- Tipo entrega -->
+        <div>
+          <label class="block text-sm font-medium mb-1">Tipo de Entrega</label>
+          <select
+            [(ngModel)]="formRota.tipo_entrega"
+            name="tipo_entrega"
+            class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300 bg-white">
+            <option value="" disabled selected>Selecione o tipo</option>
+            <option value="Normal">Normal</option>
+            <option value="Expresso">Moto</option>
+            <option value="Viagem">Carro</option>
+          </select>
+
+          <!-- ERRO TIPO -->
+          <p *ngIf="erros.tipo_entrega" class="text-sm text-red-600 mt-1">
+            {{ erros.tipo_entrega }}
+          </p>
+        </div>
+
+        <!-- Valor -->
+       <div>
+
+        <!-- Data da rota -->
+<div>
+  <label class="block text-sm font-medium mb-1">Data da Rota</label>
+
+  <input
+    type="date"
+    [(ngModel)]="formRota.data_rota"
+    name="data_rota"
+    class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+  />
+
+  <!-- ERRO DATA -->
+  <p *ngIf="erros.data_rota" class="text-sm text-red-600 mt-1">
+    {{ erros.data_rota }}
+  </p>
+</div>
+
+
+  <label class="block text-sm font-medium mb-1">Valor (R$)</label>
+
+ <input
+  type="text"
+  [(ngModel)]="formRota.valor"
+  name="valor"
+  placeholder="0,00"
+  (input)="onValorInput($event)"
+  class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300">
+
+  <!-- ERRO VALOR -->
+  <p *ngIf="erros.valor" class="text-sm text-red-600 mt-1">
+    {{ erros.valor }}
+  </p>
+</div>
+
+
+        <!-- Botões -->
+        <div class="flex justify-end gap-3 pt-4">
+          <button type="button"
+                  class="px-4 py-2 bg-gray-300 rounded-lg"
+                  (click)="fechar()">Cancelar</button>
+
+          <button type="button"
+                  class="px-4 py-2 bg-blue-600 text-white rounded-lg"
+                  (click)="avancar()">Próximo</button>
+        </div>
+
+      </ng-container>
+
+      <!-- ========================= -->
+      <!-- ETAPA 2 — SERVIÇO -->
+      <!-- ========================= -->
+      <ng-container *ngIf="step === 2">
+
+        <div>
+  <label class="block text-sm font-medium mb-1">MotoBoy</label>
+  <select
+    [(ngModel)]="formServico.funcionario_id"
+    name="funcionario_id"
+    class="w-full p-2 border rounded-lg bg-white">
+
+    <!-- PLACEHOLDER -->
+    <option value="" disabled>
+      Selecione o motoboy responsável
+    </option>
+
+    <option *ngFor="let f of funcionarios" [value]="f.id">
+      {{ f.nome_completo }}
+    </option>
+  </select>
+
+  <!-- ERRO FUNCIONÁRIO -->
+  <p *ngIf="erros.funcionario" class="text-sm text-red-600 mt-1">
+    {{ erros.funcionario }}
+  </p>
+</div>
+
+
+       <div>
+  <label class="block text-sm font-medium mb-1">Solicitante</label>
+  <input
+    type="text"
+    [(ngModel)]="formServico.solicitante_nome"
+    name="solicitante_nome"
+    placeholder="Nome de quem solicitou o serviço"
+    class="w-full p-2 border rounded-lg">
+
+  <!-- ERRO SOLICITANTE -->
+  <p *ngIf="erros.solicitante" class="text-sm text-red-600 mt-1">
+    {{ erros.solicitante }}
+  </p>
+</div>
+
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Observação</label>
+          <textarea [(ngModel)]="formServico.observacao"
+                    name="observacao"
+                    class="w-full p-2 border rounded-lg h-24 resize-none"></textarea>
+        </div>
+
+        <div class="flex justify-between pt-4">
+          <button type="button"
+                  class="px-4 py-2 bg-gray-300 rounded-lg"
+                  (click)="voltar()">Voltar</button>
+
+          <button type="button"
+                  class="px-4 py-2 bg-blue-600 text-white rounded-lg"
+                  (click)="salvar()">Salvar</button>
+        </div>
+
+      </ng-container>
+
+    </form>
+  </div>
+
+   
+
+</div>

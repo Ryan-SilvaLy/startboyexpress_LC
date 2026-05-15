@@ -1,0 +1,116 @@
+<div class="p-6 max-w-5xl mx-auto">
+
+  <!-- HEADER -->
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">
+      Dados Bancários
+    </h1>
+
+    <button 
+      class="px-5 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 shadow-md transition font-medium"
+      (click)="abrirModalCriar()"
+    >
+      + Adicionar Dado Bancário
+    </button>
+  </div>
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="text-center text-gray-600 mt-4">
+    Carregando dados bancários...
+  </div>
+
+  <!-- ERRO -->
+  <div *ngIf="error" class="bg-red-100 text-red-700 p-3 rounded mb-6">
+    {{ error }}
+  </div>
+
+  <!-- =============================== -->
+  <!--            TABELA              -->
+  <!-- =============================== -->
+  <div
+    *ngIf="dados.length > 0"
+    class="overflow-x-auto shadow-md rounded-xl border border-gray-200"
+  >
+    <table class="min-w-[900px] bg-white text-sm md:text-base">
+      <thead class="bg-gray-100 border-b">
+        <tr>
+          <th class="text-left px-3 py-2 md:px-4 md:py-4 font-semibold text-gray-700">Usuário</th>
+          <th class="text-left px-3 py-2 md:px-4 md:py-4 font-semibold text-gray-700">Conta</th>
+          <th class="text-left px-3 py-2 md:px-4 md:py-4 font-semibold text-gray-700">Agência / Conta</th>
+          <th class="text-left px-3 py-2 md:px-4 md:py-4 font-semibold text-gray-700">PIX</th>
+          <th class="text-center px-3 py-2 md:px-4 md:py-4 font-semibold text-gray-700">Ações</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let item of dados" class="border-b hover:bg-gray-50">
+          <td class="px-3 py-2 md:px-4 md:py-4 font-medium whitespace-nowrap">
+            {{ item.user_id }}
+          </td>
+
+          <td class="px-3 py-2 md:px-4 md:py-4 whitespace-nowrap">
+            <div class="font-medium">{{ item.nome_conta }}</div>
+            <div class="text-sm text-gray-600">{{ item.correntista || '-' }}</div>
+          </td>
+
+          <td class="px-3 py-2 md:px-4 md:py-4 whitespace-nowrap">
+            <div>Agência: {{ item.agencia || '-' }}</div>
+            <div>Conta: {{ item.conta_corrente || '-' }}</div>
+          </td>
+
+          <td class="px-3 py-2 md:px-4 md:py-4 whitespace-nowrap font-mono">
+            {{ item.pix || '-' }}
+          </td>
+
+          <td class="px-3 py-2 md:px-4 md:py-4 text-center whitespace-nowrap">
+            <div class="flex gap-2 justify-center">
+              <button
+                class="px-3 py-1 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition"
+                (click)="abrirModalEditar(item)"
+              >
+                Editar
+              </button>
+
+              <button
+                class="px-3 py-1 bg-red-600 text-white rounded-md hover:bg-red-700 transition"
+                (click)="abrirModalDelete(item)"
+              >
+                Excluir
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- NENHUM DADO -->
+  <div *ngIf="!loading && dados.length === 0" class="text-gray-600 mt-6 text-center">
+    Nenhum dado bancário encontrado.
+  </div>
+
+</div>
+
+<!-- =============================== -->
+<!--             MODAIS              -->
+<!-- =============================== -->
+
+<app-dados-bancarios-create-modal
+  *ngIf="showCreateModal"
+  (close)="fecharModalCriar()"
+  (create)="criarDado($event)"
+></app-dados-bancarios-create-modal>
+
+<app-dados-bancarios-edit-modal
+  *ngIf="showEditModal"
+  [dados]="dadoSelecionado"
+  (close)="fecharModalEditar()"
+  (update)="atualizarDado($event)"
+></app-dados-bancarios-edit-modal>
+
+<app-dados-bancarios-delete-modal
+  *ngIf="showDeleteModal"
+  [dados]="dadoSelecionado"
+  (close)="fecharModalDelete()"
+  (confirmDelete)="confirmarDelete($event)"
+></app-dados-bancarios-delete-modal>

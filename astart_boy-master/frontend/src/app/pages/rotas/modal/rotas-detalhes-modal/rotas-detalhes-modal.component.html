@@ -1,0 +1,126 @@
+<div
+  class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4"
+  *ngIf="rota"
+>
+  <div
+    class="bg-white p-6 rounded-xl w-full max-w-lg shadow-lg overflow-y-auto max-h-[90vh]"
+  >
+
+    <!-- TÍTULO -->
+    <div class="flex items-center justify-between mb-5">
+      <h2 class="text-xl font-semibold text-gray-800">
+        Detalhes da Rota
+      </h2>
+
+      <button
+        class="text-gray-400 hover:text-gray-600 transition text-lg"
+        (click)="fechar()"
+        aria-label="Fechar"
+      >
+        ✕
+      </button>
+    </div>
+
+    <!-- ================= DADOS ROTA ================= -->
+    <div class="mb-5 p-4 bg-gray-50 rounded-lg">
+      <h3 class="font-semibold mb-3 text-gray-700">
+        Rota
+      </h3>
+
+      <div class="space-y-2 text-sm text-gray-700">
+        <p>
+          <span class="text-gray-500">Endereço Início:</span><br />
+          <span class="font-medium">{{ rota.endereco_inicio || '—' }}</span>
+        </p>
+
+        <p>
+          <span class="text-gray-500">Endereço Fim:</span><br />
+          <span class="font-medium">{{ rota.endereco_fim || '—' }}</span>
+        </p>
+
+        <p>
+          <span class="text-gray-500">Tipo de Entrega:</span><br />
+          <span class="font-medium">{{ rota.tipo_entrega || '—' }}</span>
+        </p>
+
+        <p>
+          <span class="text-gray-500">Valor:</span><br />
+          <span class="font-semibold text-gray-900">
+            R$ {{ formatarValor(rota.valor) }}
+          </span>
+        </p>
+      </div>
+    </div>
+
+    <!-- ================= DADOS SERVIÇO ================= -->
+    <div
+      class="mb-5 p-4 bg-gray-50 rounded-lg"
+      *ngIf="servicoSelecionado"
+    >
+      <h3 class="font-semibold mb-3 text-gray-700">
+        Serviço
+      </h3>
+
+      <div class="space-y-2 text-sm text-gray-700">
+        <p>
+          <span class="text-gray-500">Solicitante:</span><br />
+          <span class="font-medium">
+            {{ servicoSelecionado.solicitante_nome || '—' }}
+          </span>
+        </p>
+
+        <p>
+          <span class="text-gray-500">Observação:</span><br />
+          <span class="font-medium">
+            {{ servicoSelecionado.observacao || '—' }}
+          </span>
+        </p>
+
+        <p *ngIf="servicoSelecionado.funcionario">
+          <span class="text-gray-500">Motoboy:</span><br />
+          <span class="font-medium">
+            {{ servicoSelecionado.funcionario.nome_completo || '—' }}
+          </span>
+        </p>
+      </div>
+
+      <!-- STATUS -->
+      <div class="mt-4 flex items-center gap-2 text-sm">
+        <span class="text-gray-500">Status:</span>
+
+        <span
+          class="px-3 py-1 rounded-full text-xs font-semibold capitalize"
+          [ngClass]="{
+            'bg-yellow-100 text-yellow-700': servicoSelecionado.status === 'pendente',
+            'bg-green-100 text-green-700': servicoSelecionado.status === 'concluido',
+            'bg-gray-200 text-gray-700':
+              servicoSelecionado.status !== 'pendente' &&
+              servicoSelecionado.status !== 'concluido'
+          }"
+        >
+          {{ servicoSelecionado.status || '—' }}
+        </span>
+      </div>
+
+      <!-- AÇÃO -->
+      <div
+        *ngIf="servicoSelecionado.status === 'pendente'"
+        class="mt-4"
+      >
+  
+      </div>
+    </div>
+
+    <!-- ================= FECHAR ================= -->
+    <div class="flex justify-end gap-2 pt-4 border-t">
+      <button
+        class="px-4 py-2 rounded-lg bg-gray-200 text-gray-700
+               hover:bg-gray-300 transition"
+        (click)="fechar()"
+      >
+        Fechar
+      </button>
+    </div>
+
+  </div>
+</div>

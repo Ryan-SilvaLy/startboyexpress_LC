@@ -1,0 +1,303 @@
+<div class="p-6 max-w-5xl mx-auto">
+
+  <!-- HEADER -->
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Rotas</h1>
+
+    <button 
+      class="px-5 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 shadow-md transition font-medium"
+      (click)="abrirModalCriar()">
+      + Nova Rota
+    </button>
+  </div>
+
+<!-- FILTROS -->
+<div class="bg-white shadow-md border border-gray-200 rounded-xl p-4 mb-10">
+  <h2 class="text-lg font-semibold text-gray-700 mb-3">Filtrar Rotas</h2>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+    
+    <!-- cliente -->
+<div class="relative">
+  <label class="block text-sm font-medium text-gray-700 mb-1">
+    Pesquisar por Cliente
+  </label>
+
+  <input
+    type="text"
+    [(ngModel)]="filtroCliente"
+    (input)="filtrarRotas()"
+    placeholder="Digite o nome do cliente"
+    class="w-full px-3 py-2 border rounded-lg shadow-sm
+           bg-gray-300 border-gray-300 text-gray-700
+           focus:bg-white focus:border-gray-400 focus:ring focus:ring-gray-200"
+  />
+
+  <!-- DROPDOWN de clientes existentes -->
+  <ul
+    *ngIf="clientesSugestao.length > 0"
+    class="absolute z-10 w-full bg-white border rounded-lg shadow-md mt-1 max-h-48 overflow-auto"
+  >
+    <li
+      *ngFor="let nome of clientesSugestao"
+      class="px-3 py-2 cursor-pointer hover:bg-gray-100"
+      (click)="filtroCliente = nome; filtrarRotas()"
+    >
+      {{ nome }}
+    </li>
+  </ul>
+</div>
+
+
+
+
+    <!-- inicio -->
+<div class="relative">
+  <label class="block text-sm font-medium text-gray-700 mb-1">
+    Pesquisar por Início
+  </label>
+
+  <input
+    type="text"
+    [(ngModel)]="filtroInicio"
+    (input)="filtrarRotas()"
+    placeholder="Digite o início da rota"
+    class="w-full px-3 py-2 border rounded-lg shadow-sm
+           bg-gray-300 border-gray-300 text-gray-700
+           focus:bg-white focus:border-gray-400 focus:ring focus:ring-gray-200"
+  />
+
+  <ul
+    *ngIf="inicioSugestao.length > 0"
+    class="absolute z-10 w-full bg-white border rounded-lg shadow-md mt-1 max-h-48 overflow-auto"
+  >
+    <li
+      *ngFor="let inicio of inicioSugestao"
+      class="px-3 py-2 cursor-pointer hover:bg-gray-100"
+      (click)="filtroInicio = inicio; filtrarRotas()"
+    >
+      {{ inicio }}
+    </li>
+  </ul>
+</div>
+
+
+
+  </div>
+
+  <!-- 🔽 FILTRO DE DATA (COMPACTO) -->
+  <div class="flex flex-wrap items-end gap-3 mt-3">
+
+    <div class="flex flex-col">
+      <label class="text-[11px] text-gray-500 leading-none mb-1">
+        Data inicial
+      </label>
+      <input
+        type="date"
+        class="px-2 py-1 text-xs border rounded-md w-[140px]
+               bg-gray-100 border-gray-300 text-gray-700
+               focus:bg-white focus:border-gray-400 focus:ring focus:ring-gray-200"
+        [(ngModel)]="filtroDataInicio"
+        (change)="filtrarRotas()"
+      />
+    </div>
+
+    <div class="flex flex-col">
+      <label class="text-[11px] text-gray-500 leading-none mb-1">
+        Data final
+      </label>
+      <input
+        type="date"
+        class="px-2 py-1 text-xs border rounded-md w-[140px]
+               bg-gray-100 border-gray-300 text-gray-700
+               focus:bg-white focus:border-gray-400 focus:ring focus:ring-gray-200"
+        [(ngModel)]="filtroDataFim"
+        (change)="filtrarRotas()"
+      />
+    </div>
+
+  </div>
+
+ <!-- BOTÕES -->
+<div class="flex justify-end gap-2 mt-4">
+
+  <!-- Botão Selecionar / Limpar -->
+  <button
+    type="button"
+    (click)="toggleSelecionarTodas()"
+    class="flex items-center gap-1 px-2 py-1 bg-blue-600 text-white text-sm rounded-md shadow hover:bg-blue-700 transition">
+    <i class="fa-solid fa-square-check text-xs"></i>
+    {{ todasSelecionadas() ? 'Limpar' : 'Selecionar' }}
+  </button>
+
+  <!-- Botão Concluir -->
+  <button
+    type="button"
+    [disabled]="rotasSelecionadas.length === 0"
+    (click)="concluirRotasSelecionadas()"
+    class="flex items-center gap-1 px-2 py-1 bg-green-600 text-white text-sm rounded-md shadow hover:bg-green-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
+    <i class="fa-solid fa-check text-xs"></i>
+    Concluir
+  </button>
+
+</div>
+
+
+
+
+</div>
+
+
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="text-center text-gray-600 mt-4">
+    Carregando rotas...
+  </div>
+
+  <!-- ERRO -->
+  <div *ngIf="error" class="bg-red-100 text-red-700 p-3 rounded mb-6">
+    {{ error }}
+  </div>
+
+  <!-- ================= MOBILE ================= -->
+  <div class="md:hidden flex flex-col gap-4">
+    <div *ngFor="let rota of rotasPaginadas"
+         class="bg-white shadow-md rounded-xl p-4 border border-gray-200">
+
+      <!-- CHECKBOX MOBILE -->
+      <div class="flex items-center gap-2 mb-2">
+        <input
+          type="checkbox"
+          class="accent-green-600"
+          [checked]="rotasSelecionadas.includes(rota)"
+          (change)="toggleRotaSelecionada(rota)" />
+        <span class="text-sm text-gray-600">Selecionar</span>
+      </div>
+
+      <p class="text-lg font-semibold text-gray-800">
+        {{ rota?.cliente?.nome_cliente }}
+      </p>
+
+      <p class="text-gray-600 text-sm">
+        Início: {{ rota.endereco_inicio }} | Destino: {{ rota.endereco_fim }}
+      </p>
+
+      <p class="text-gray-600 text-sm">
+        Entrega: {{ rota.tipo_entrega }} | Valor: R$ {{ rota.valor }}
+      </p>
+
+      <div class="flex gap-2 mt-2">
+        <button class="btn-gray" (click)="abrirModalDetalhes(rota)">Detalhes</button>
+        <button class="btn-blue" (click)="abrirModalEditar(rota)">Editar</button>
+        <button class="btn-red" (click)="abrirModalDelete(rota)">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DESKTOP ================= -->
+  <div *ngIf="rotasPaginadas.length > 0"
+       class="hidden md:block overflow-x-auto shadow-md rounded-xl border border-gray-200">
+
+    <table class="min-w-full bg-white">
+      <thead class="bg-gray-100 border-b">
+        <tr>
+          <th class="p-4 text-center w-16">Selecionar</th>
+          <th class="p-4 text-left">ID</th>
+          <th class="p-4 text-left">Cliente</th>
+          <th class="p-4 text-left">Início</th>
+          <th class="p-4 text-left">Destino</th>
+          <th class="p-4 text-left">Entrega</th>
+          <th class="p-4 text-left">Valor</th>
+          <th class="p-4 text-center">Ações</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let rota of rotasPaginadas"
+            class="border-b hover:bg-gray-50">
+
+          <td class="p-4 text-center">
+            <input
+              type="checkbox"
+              class="accent-green-600"
+              [checked]="rotasSelecionadas.includes(rota)"
+              (change)="toggleRotaSelecionada(rota)" />
+          </td>
+
+          <td class="p-4 font-medium">{{ rota.id }}</td>
+          <td class="p-4">{{ rota?.cliente?.nome_cliente }}</td>
+          <td class="p-4">{{ rota.endereco_inicio }}</td>
+          <td class="p-4">{{ rota.endereco_fim }}</td>
+          <td class="p-4">{{ rota.tipo_entrega }}</td>
+          <td class="p-4">R$ {{ rota.valor }}</td>
+
+          <td class="p-4 text-center">
+            <div class="flex gap-2 justify-center">
+              <button class="btn-gray" (click)="abrirModalDetalhes(rota)">Detalhes</button>
+              <button class="btn-blue" (click)="abrirModalEditar(rota)">Editar</button>
+              <button class="btn-red" (click)="abrirModalDelete(rota)">Excluir</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+
+  <!-- PAGINAÇÃO -->
+  <div *ngIf="totalPaginas > 1" class="flex items-center justify-center mt-5 gap-2 text-sm">
+    <button 
+      class="px-3 py-1 border rounded-lg hover:bg-gray-100 transition disabled:opacity-40"
+      [disabled]="paginaAtual === 1"
+      (click)="mudarPagina(paginaAtual - 1)">
+      ← Anterior
+    </button>
+
+    <span class="px-3 py-1 text-gray-700">
+      Página {{ paginaAtual }} de {{ totalPaginas }}
+    </span>
+
+    <button 
+      class="px-3 py-1 border rounded-lg hover:bg-gray-100 transition disabled:opacity-40"
+      [disabled]="paginaAtual === totalPaginas"
+      (click)="mudarPagina(paginaAtual + 1)">
+      Próxima →
+    </button>
+  </div>
+
+  <!-- NENHUMA ROTA -->
+  <div *ngIf="!loading && rotasFiltradas.length === 0" class="text-gray-600 mt-6 text-center">
+    Nenhuma rota encontrada.
+  </div>
+
+</div>
+
+<!-- MODAIS -->
+<app-rotas-create-modal 
+  *ngIf="showCreateModal"
+  (close)="fecharModalCriar()"
+  (create)="criarRota($event)">
+</app-rotas-create-modal>
+
+<app-rotas-edit-modal
+  *ngIf="showEditModal && rotaSelecionada"
+  [rota]="rotaSelecionada"
+  [servico]="rotaSelecionada.servicos?.[0]"
+  (close)="fecharModalEditar()"
+  (update)="atualizarRota($event)">
+</app-rotas-edit-modal>
+
+
+<app-rotas-delete-modal
+  *ngIf="showDeleteModal && rotaSelecionada"
+  [rota]="rotaSelecionada"
+  (close)="fecharModalDelete()"
+  (confirm)="deletarRota($event)">
+</app-rotas-delete-modal>
+
+<app-rotas-detalhes-modal
+  *ngIf="showDetalhesModal && rotaSelecionada"
+  [rota]="rotaSelecionada"
+  (close)="fecharModalDetalhes()">
+</app-rotas-detalhes-modal>

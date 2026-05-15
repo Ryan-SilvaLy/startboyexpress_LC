@@ -1,0 +1,59 @@
+<div class="min-h-screen flex items-center justify-center bg-gray-100 p-4">
+
+  <div class="w-full max-w-md bg-white rounded-2xl shadow-lg p-8">
+
+    <h2 class="text-2xl font-bold text-center mb-6 text-gray-800">
+      Acessar Conta
+    </h2>
+
+    <form [formGroup]="loginForm" (ngSubmit)="submitLogin()" class="space-y-5">
+
+      <!-- Username -->
+      <div>
+        <label for="username" class="block mb-1 text-gray-700 font-semibold">
+          Usuário
+        </label>
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          placeholder="Digite seu usuário"
+          class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+        >
+      </div>
+
+      <!-- Password -->
+      <div>
+        <label for="password" class="block mb-1 text-gray-700 font-semibold">
+          Senha
+        </label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="Digite sua senha"
+          class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+        >
+      </div>
+
+      <!-- Button -->
+      <button
+        type="submit"
+        [disabled]="loading"
+        class="w-full py-3 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition disabled:opacity-60 disabled:cursor-not-allowed"
+      >
+        {{ loading ? 'Entrando...' : 'Entrar' }}
+      </button>
+
+      <!-- Error message -->
+      <p
+        *ngIf="errorMessage"
+        class="text-center text-red-500 font-medium mt-2"
+      >
+        {{ errorMessage }}
+      </p>
+
+    </form>
+  </div>
+
+</div>

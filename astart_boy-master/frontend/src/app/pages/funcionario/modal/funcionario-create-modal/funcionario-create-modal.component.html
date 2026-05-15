@@ -1,0 +1,233 @@
+<!-- Fundo escuro -->
+<div class="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
+
+  <div class="bg-white w-full max-w-lg rounded-xl p-6 shadow-lg max-h-[95vh] overflow-y-auto animate-fadeIn">
+
+    <h2 class="text-xl font-semibold mb-4">Novo Funcionário</h2>
+
+    <form class="space-y-4">
+
+      <!-- NOME COMPLETO -->
+      <div>
+        <label class="block text-sm font-medium mb-1">Nome Completo</label>
+        <input
+          type="text"
+          [(ngModel)]="form.nome_completo"
+          name="nome_completo"
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+          maxlength="60"
+          placeholder="Digite o nome completo"
+          required
+        >
+        <span class="text-red-600 text-sm" *ngIf="erros.nome_completo">{{ erros.nome_completo }}</span>
+      </div>
+
+      <!-- DATA ADMISSÃO -->
+      <div>
+        <label class="block text-sm font-medium mb-1">Data de Admissão</label>
+        <input
+          type="date"
+          [(ngModel)]="form.data_admissao"
+          name="data_admissao"
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+          required
+        >
+        <span class="text-red-600 text-sm" *ngIf="erros.data_admissao">{{ erros.data_admissao }}</span>
+      </div>
+
+      <!-- CARGO -->
+      <div>
+        <label class="block text-sm font-medium mb-1">Cargo</label>
+        <input
+          type="text"
+          [(ngModel)]="form.cargo"
+          name="cargo"
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+          maxlength="50"
+          placeholder="Ex: Auxiliar Administrativo"
+          required
+        >
+        <span class="text-red-600 text-sm" *ngIf="erros.cargo">{{ erros.cargo }}</span>
+      </div>
+
+      <!-- ENDEREÇO -->
+      <div>
+        <label class="block text-sm font-medium mb-1">Endereço Completo</label>
+        <input
+          type="text"
+          [(ngModel)]="form.endereco_completo"
+          name="endereco_completo"
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+          maxlength="80"
+          placeholder="Rua Exemplo, 123 - Bairro - Cidade"
+          required
+        >
+        <span class="text-red-600 text-sm" *ngIf="erros.endereco_completo">{{ erros.endereco_completo }}</span>
+      </div>
+
+      <!-- RG / CPF -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+      <div>
+        <label class="block text-sm font-medium mb-1">RG</label>
+
+        <input
+          type="text"
+          [(ngModel)]="form.rg"
+          (ngModelChange)="form.rg = formatters.formatarRG($event)"
+          name="rg"
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+          maxlength="12"
+          placeholder="00.000.000-0"
+        />
+
+        <span class="text-red-600 text-sm" *ngIf="erros.rg">
+          {{ erros.rg }}
+        </span>
+      </div>
+
+
+      <div>
+        <label class="block text-sm font-medium mb-1">CPF</label>
+
+        <input
+          type="text"
+          [(ngModel)]="form.cpf"
+          (ngModelChange)="form.cpf = formatters.formatarCPF($event)"
+          name="cpf"
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+          maxlength="14"
+          placeholder="000.000.000-00"
+          required
+        />
+
+        <span class="text-red-600 text-sm" *ngIf="erros.cpf">
+          {{ erros.cpf }}
+        </span>
+      </div>
+
+      </div>
+
+      <!-- DATA NASCIMENTO / ESTADO CIVIL -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Data de Nascimento</label>
+          <input
+            type="date"
+            [(ngModel)]="form.data_nascimento"
+            name="data_nascimento"
+            class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+            required
+          >
+          <span class="text-red-600 text-sm" *ngIf="erros.data_nascimento">{{ erros.data_nascimento }}</span>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Estado Civil</label>
+          <select
+            [(ngModel)]="form.estado_civil"
+            name="estado_civil"
+            class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+            required
+          >
+            <option value="">Selecione...</option>
+            <option value="Solteiro">Solteiro(a)</option>
+            <option value="Casado">Casado(a)</option>
+            <option value="Divorciado">Divorciado(a)</option>
+            <option value="Viúvo">Viúvo(a)</option>
+          </select>
+          <span class="text-red-600 text-sm" *ngIf="erros.estado_civil">{{ erros.estado_civil }}</span>
+        </div>
+
+      </div>
+
+      <!-- SEXO / CNH -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Sexo</label>
+          <select
+            [(ngModel)]="form.sexo"
+            name="sexo"
+            class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+            required
+          >
+            <option value="">Selecione...</option>
+            <option value="Masculino">Masculino</option>
+            <option value="Feminino">Feminino</option>
+            <option value="Outro">Outro</option>
+          </select>
+          <span class="text-red-600 text-sm" *ngIf="erros.sexo">{{ erros.sexo }}</span>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1">Carteira de Motorista (CNH)</label>
+          <select
+            [(ngModel)]="form.tipo_carteira_motorista"
+            name="tipo_carteira_motorista"
+            class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+          >
+            <option value="">Selecione...</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="AB">AB</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+            <option value="E">E</option>
+          </select>
+        </div>
+
+      </div>
+
+      <!-- NOME MÃE -->
+      <div>
+        <label class="block text-sm font-medium mb-1">Nome da Mãe</label>
+        <input
+          type="text"
+          [(ngModel)]="form.nome_mae"
+          name="nome_mae"
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+          maxlength="60"
+          placeholder="Digite o nome da mãe"
+          required
+        >
+        <span class="text-red-600 text-sm" *ngIf="erros.nome_mae">{{ erros.nome_mae }}</span>
+      </div>
+
+      <!-- NOME PAI -->
+      <div>
+        <label class="block text-sm font-medium mb-1">Nome do Pai</label>
+        <input
+          type="text"
+          [(ngModel)]="form.nome_pai"
+          name="nome_pai"
+          class="w-full p-2 border rounded-lg focus:ring focus:ring-blue-300"
+          maxlength="60"
+          placeholder="Digite o nome do pai"
+        >
+        <span class="text-red-600 text-sm" *ngIf="erros.nome_pai">{{ erros.nome_pai }}</span>
+      </div>
+
+    </form>
+
+    <!-- Botões -->
+    <div class="mt-6 flex justify-end gap-3">
+      <button
+        class="px-4 py-2 bg-gray-300 rounded-lg hover:bg-gray-400"
+        (click)="fechar()"
+      >
+        Cancelar
+      </button>
+
+      <button
+        class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+        (click)="enviar()"
+      >
+        Criar
+      </button>
+    </div>
+
+  </div>
+
+</div>

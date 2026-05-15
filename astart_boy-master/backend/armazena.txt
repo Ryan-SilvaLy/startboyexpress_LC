@@ -1,0 +1,19 @@
+ NOVO CAMPOS NA TABEL DE SERVICO E CONFIG PARA SEQUENCIA DO NU
+ALTER TABLE servicos
+ADD COLUMN numero_recibo VARCHAR(10),
+ADD COLUMN data_recibo TIMESTAMP,
+ADD COLUMN a_pagar VARCHAR(20);
+
+CREATE SEQUENCE recibo_numero_seq
+START 1
+INCREMENT 1;
+
+
+Mesmo com código correto, o banco precisa proteger.
+
+PostgreSQL — índice único parcial
+CREATE UNIQUE INDEX servicos_numero_recibo_unique
+ON servicos (numero_recibo)
+WHERE numero_recibo IS NOT NULL;
+
+

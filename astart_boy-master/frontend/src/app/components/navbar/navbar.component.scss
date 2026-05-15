@@ -1,0 +1,39 @@
+.bg-navbar-btn {
+  background: linear-gradient(to bottom, #1f4bdb, #1038af, #0c1f5e);
+}
+
+.bg-navbar-btn-hover:hover {
+  background: linear-gradient(to bottom, #16285E, #19306F, #16285E);
+}
+
+/* Componente reutilizado em desktop e mobile */
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  background: linear-gradient(to bottom, #1f4bdb, #1038af, #0c1f5e);
+  color: white;
+  border-radius: 8px;
+  border: 1px solid white;
+  transition: 0.2s;
+}
+
+.nav-btn:hover {
+  background: linear-gradient(to bottom, #16285E, #19306F, #16285E);
+}
+
+.close-btn {
+  margin-top: 10px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #d1d5db;
+  color: #374151;
+  display: flex;
+  justify-content: center;
+  transition: 0.2s;
+}
+
+.close-btn:hover {
+  background: #bfc3c8;
+}

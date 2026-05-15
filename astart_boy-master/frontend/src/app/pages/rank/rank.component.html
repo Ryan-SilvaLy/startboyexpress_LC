@@ -1,0 +1,208 @@
+<div class="max-w-7xl mx-auto p-6 flex flex-col md:flex-row gap-6">
+
+  <!-- ================= FATURAMENTO (LADO DIREITO) ================= -->
+  <div
+    class="order-2 md:order-2 w-full md:w-1/4 bg-white shadow-lg rounded-2xl p-5 flex flex-col gap-4
+           md:sticky md:top-6 h-fit border border-gray-100">
+
+    <h2 class="text-lg font-semibold text-gray-800 text-center">
+      💰 Faturamento
+    </h2>
+
+    <!-- Período -->
+    <div class="flex flex-col gap-1">
+      <label class="text-xs font-medium text-gray-500 uppercase">Período</label>
+      <select
+        [(ngModel)]="faturamentoPeriodo"
+        (change)="calcularFaturamento()"
+        class="border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+         <option value="dia">Hoje</option>
+        <option value="semana">Semana</option>
+        <option value="mensal">Mensal</option>
+        <option value="anual">Anual</option>
+        <option value="total">Todo período</option>
+      </select>
+    </div>
+
+    <!-- Total -->
+    <div
+      class="bg-gradient-to-r from-blue-500 to-blue-600
+             text-white rounded-xl p-4 text-center">
+      <p class="text-sm opacity-90">Total faturado</p>
+      <p class="text-2xl font-bold mt-1">
+        R$ {{ faturamentoTotal | number:'1.2-2' }}
+      </p>
+    </div>
+
+    <!-- Infos -->
+    <div class="grid grid-cols-2 gap-3 text-sm text-gray-600">
+      <div class="bg-gray-50 rounded-lg p-3 text-center">
+        <p class="text-xs uppercase text-gray-400">Média</p>
+        <p class="font-semibold text-gray-800">
+          R$ {{ faturamentoMedia | number:'1.2-2' }}
+        </p>
+      </div>
+
+      <div class="bg-gray-50 rounded-lg p-3 text-center">
+        <p class="text-xs uppercase text-gray-400">Serviços</p>
+        <p class="font-semibold text-gray-800">
+          {{ totalServicos }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CONTEÚDO PRINCIPAL ================= -->
+  <div class="order-1 md:order-1 flex-1">
+
+    <h1 class="text-2xl font-bold mb-6 text-center">
+      Ranking de Serviços
+    </h1>
+
+    <!-- ================= FILTROS DE DATA ================= -->
+    <div class="flex flex-wrap justify-center gap-4 mb-8">
+
+      <!-- Data Início -->
+      <div class="flex flex-col bg-white shadow-md rounded-xl px-4 py-2 items-center gap-1">
+        <label class="text-sm font-medium text-gray-700">Data Início</label>
+        <div class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-500" fill="none"
+               viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M8 7V3m8 4V3m-9 8h10m-10 4h10m-6 4h6M5 3h14a2 2 0 012 2v16a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" />
+          </svg>
+          <input
+            type="date"
+            [(ngModel)]="startDate"
+            (change)="applyFilter()"
+            class="outline-none bg-transparent text-gray-700 font-medium" />
+        </div>
+      </div>
+
+      <!-- Data Fim -->
+      <div class="flex flex-col bg-white shadow-md rounded-xl px-4 py-2 items-center gap-1">
+        <label class="text-sm font-medium text-gray-700">Data Fim</label>
+        <div class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-500" fill="none"
+               viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M8 7V3m8 4V3m-9 8h10m-10 4h10m-6 4h6M5 3h14a2 2 0 012 2v16a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" />
+          </svg>
+          <input
+            type="date"
+            [(ngModel)]="endDate"
+            (change)="applyFilter()"
+            class="outline-none bg-transparent text-gray-700 font-medium" />
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ================= TOGGLE ================= -->
+    <div class="flex justify-center gap-4 mb-8">
+      <button
+        (click)="view = 'motoboys'"
+        class="px-4 py-2 rounded-lg font-medium transition"
+        [ngClass]="view === 'motoboys' ? 'bg-blue-600 text-white' : 'bg-gray-200'">
+        Motoboys
+      </button>
+
+      <button
+        (click)="view = 'clientes'"
+        class="px-4 py-2 rounded-lg font-medium transition"
+        [ngClass]="view === 'clientes' ? 'bg-blue-600 text-white' : 'bg-gray-200'">
+        Clientes
+      </button>
+    </div>
+
+    <!-- ================= LOADING ================= -->
+    <div *ngIf="loading" class="text-center text-gray-500">
+      Carregando ranking...
+    </div>
+
+    <!-- ================= SEM RESULTADOS ================= -->
+    <div
+      *ngIf="!loading && (
+        (view === 'motoboys' && rankingMotoboys.length === 0) ||
+        (view === 'clientes' && rankingClientes.length === 0)
+      )"
+      class="text-center bg-white shadow rounded-lg p-6 text-gray-500">
+      Nenhum serviço encontrado para o período selecionado.
+    </div>
+
+    <!-- ================= LISTA ================= -->
+    <div
+      *ngIf="!loading && (
+        (view === 'motoboys' && rankingMotoboys.length > 0) ||
+        (view === 'clientes' && rankingClientes.length > 0)
+      )"
+      class="space-y-4">
+
+      <!-- MOTOBOYS -->
+      <ng-container *ngIf="view === 'motoboys'">
+        <div *ngFor="let item of rankingMotoboys; let i = index"
+             class="bg-white shadow rounded-xl p-4 flex items-center justify-between">
+
+          <div class="flex items-center gap-4">
+            <div
+              class="w-10 h-10 rounded-full flex items-center justify-center font-bold"
+              [ngClass]="getTrophy(i)
+                ? getTrophy(i)?.bg + ' ' + getTrophy(i)?.text
+                : 'bg-blue-100 text-blue-700'">
+              {{ getTrophy(i)?.icon || (i + 1) }}
+            </div>
+
+            <div>
+              <p class="font-semibold">{{ item.nome }}</p>
+              <p class="text-sm text-gray-500">{{ item.total }} serviços</p>
+            </div>
+          </div>
+
+          <div class="text-right">
+            <p class="font-semibold">
+              R$ {{ item.valorTotal | number:'1.2-2' }}
+            </p>
+            <p class="text-sm text-gray-500">
+              Média: R$ {{ (item.valorTotal / item.total) | number:'1.2-2' }}
+            </p>
+          </div>
+
+        </div>
+      </ng-container>
+
+      <!-- CLIENTES -->
+      <ng-container *ngIf="view === 'clientes'">
+        <div *ngFor="let item of rankingClientes; let i = index"
+             class="bg-white shadow rounded-xl p-4 flex items-center justify-between">
+
+          <div class="flex items-center gap-4">
+            <div
+              class="w-10 h-10 rounded-full flex items-center justify-center font-bold"
+              [ngClass]="getTrophy(i)
+                ? getTrophy(i)?.bg + ' ' + getTrophy(i)?.text
+                : 'bg-green-100 text-green-700'">
+              {{ getTrophy(i)?.icon || (i + 1) }}
+            </div>
+
+            <div>
+              <p class="font-semibold">{{ item.nome }}</p>
+              <p class="text-sm text-gray-500">{{ item.total }} serviços</p>
+            </div>
+          </div>
+
+          <div class="text-right">
+            <p class="font-semibold">
+              R$ {{ item.valorTotal | number:'1.2-2' }}
+            </p>
+            <p class="text-sm text-gray-500">
+              Média: R$ {{ (item.valorTotal / item.total) | number:'1.2-2' }}
+            </p>
+          </div>
+
+        </div>
+      </ng-container>
+
+    </div>
+
+  </div>
+</div>
